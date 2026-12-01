@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka-streams-app
+  namespace: iot-cloud
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: kafka-streams-app
+  template:
+    metadata:
+      labels:
+        app: kafka-streams-app
+    spec:
+      containers:
+        - name: streams-app
+          image: iot-kafka-streams-app:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: "kafka.iot-cloud.svc.cluster.local:9092"
+            - name: APPLICATION_ID
+              value: "iot-cloud-streams-app"
+            - name: NUM_STREAM_THREADS
+              value: "2"
+            - name: SIMULATE_SLOW_ACTUATION_MS
+              value: "0"
+            - name: SIMULATED_DAY_DURATION_SEC
+              value: "1440"

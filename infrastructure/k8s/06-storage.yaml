@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloud-storage
+  namespace: iot-cloud
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cloud-storage
+  template:
+    metadata:
+      labels:
+        app: cloud-storage
+    spec:
+      containers:
+        - name: storage
+          image: iot-storage:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: "kafka.iot-cloud.svc.cluster.local:9092"
+            - name: INFLUXDB_URL
+              value: "http://influxdb.iot-cloud.svc.cluster.local:8086"
+            - name: INFLUXDB_TOKEN
+              value: "admin-super-secret-token"
+            - name: INFLUXDB_ORG
+              value: "iot_platform"
+            - name: INFLUXDB_BUCKET
+              value: "iot_bucket"

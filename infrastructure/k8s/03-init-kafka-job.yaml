@@ -1,0 +1,35 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: init-kafka-topics
+  namespace: iot-cloud
+spec:
+  backoffLimit: 10
+  template:
+    metadata:
+      labels:
+        app: init-kafka-topics
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: init-topics
+          image: apache/kafka:3.7.0
+          command:
+            - /bin/sh
+            - -c
+            - |
+              echo "Waiting for Kafka to be reachable..."
+              while ! /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka.iot-cloud.svc.cluster.local:9092 --list > /dev/null 2>&1; do
+                sleep 2
+              done
+              echo "Kafka is ready. Creating topics..."
+              /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka.iot-cloud.svc.cluster.local:9092 --create --if-not-exists --topic raw-readings --partitions 3 --replication-factor 1
+              /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka.iot-cloud.svc.cluster.local:9092 --create --if-not-exists --topic user-settings --partitions 3 --replication-factor 1 --config cleanup.policy=compact
+              /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka.iot-cloud.svc.cluster.local:9092 --create --if-not-exists --topic clean-readings --partitions 3 --replication-factor 1
+              /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka.iot-cloud.svc.cluster.local:9092 --create --if-not-exists --topic heatpump-commands --partitions 3 --replication-factor 1
+              /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka.iot-cloud.svc.cluster.local:9092 --create --if-not-exists --topic home-stats --partitions 3 --replication-factor 1
+              /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka.iot-cloud.svc.cluster.local:9092 --create --if-not-exists --topic energy-bill --partitions 3 --replication-factor 1
+              /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka.iot-cloud.svc.cluster.local:9092 --create --if-not-exists --topic alerts --partitions 3 --replication-factor 1
+              /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka.iot-cloud.svc.cluster.local:9092 --create --if-not-exists --topic leaderboard --partitions 3 --replication-factor 1
+              echo "Created topics:"
+              /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka.iot-cloud.svc.cluster.local:9092 --list

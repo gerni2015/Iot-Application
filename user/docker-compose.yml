@@ -56,6 +56,20 @@ services:
       - mosquitto
     networks:
       - internal_net
+  gateway:
+    build: ../gateway
+    environment:
+      - USER_ID=${USER_ID:-user1}
+      - LOCAL_MQTT_HOST=mosquitto
+      - LOCAL_MQTT_PORT=1883
+      - CLOUD_MQTT_HOST=cloud_mqtt
+      - CLOUD_MQTT_PORT=1883
+    depends_on:
+      - mosquitto
+    networks:
+      - internal_net
+      - global_net
+    restart: unless-stopped
 networks:
   internal_net:
     driver: bridge

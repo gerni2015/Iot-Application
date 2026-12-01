@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloud-commander
+  namespace: iot-cloud
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cloud-commander
+  template:
+    metadata:
+      labels:
+        app: cloud-commander
+    spec:
+      containers:
+        - name: commander
+          image: iot-commander:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: MQTT_BROKER_HOST
+              value: "mqtt-cloud.iot-cloud.svc.cluster.local"
+            - name: MQTT_BROKER_PORT
+              value: "1883"
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: "kafka.iot-cloud.svc.cluster.local:9092"

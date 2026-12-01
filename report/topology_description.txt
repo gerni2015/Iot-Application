@@ -1,0 +1,94 @@
+Topologies:
+   Sub-topology: 0
+    Source: KSTREAM-SOURCE-0000000011 (topics: [KSTREAM-KEY-SELECT-0000000008-repartition])
+      --> KSTREAM-JOIN-0000000012
+    Processor: KSTREAM-JOIN-0000000012 (stores: [user-settings-store])
+      --> KSTREAM-KEY-SELECT-0000000013
+      <-- KSTREAM-SOURCE-0000000011
+    Processor: KSTREAM-KEY-SELECT-0000000013 (stores: [])
+      --> KSTREAM-PROCESSOR-0000000023, KSTREAM-PROCESSOR-0000000014
+      <-- KSTREAM-JOIN-0000000012
+    Processor: KSTREAM-PROCESSOR-0000000023 (stores: [daily-energy-store, heatpump-state-store])
+      --> KSTREAM-KEY-SELECT-0000000025, KSTREAM-SINK-0000000024
+      <-- KSTREAM-KEY-SELECT-0000000013
+    Processor: KSTREAM-KEY-SELECT-0000000025 (stores: [])
+      --> leaderboard-ranking-store-repartition-filter
+      <-- KSTREAM-PROCESSOR-0000000023
+    Processor: KSTREAM-PROCESSOR-0000000014 (stores: [heatpump-state-store])
+      --> KSTREAM-SINK-0000000015
+      <-- KSTREAM-KEY-SELECT-0000000013
+    Source: KSTREAM-SOURCE-0000000000 (topics: [user-settings])
+      --> KTABLE-SOURCE-0000000001
+    Processor: leaderboard-ranking-store-repartition-filter (stores: [])
+      --> leaderboard-ranking-store-repartition-sink
+      <-- KSTREAM-KEY-SELECT-0000000025
+    Sink: KSTREAM-SINK-0000000015 (topic: heatpump-commands)
+      <-- KSTREAM-PROCESSOR-0000000014
+    Sink: KSTREAM-SINK-0000000024 (topic: energy-bill)
+      <-- KSTREAM-PROCESSOR-0000000023
+    Processor: KTABLE-SOURCE-0000000001 (stores: [user-settings-store])
+      --> none
+      <-- KSTREAM-SOURCE-0000000000
+    Sink: leaderboard-ranking-store-repartition-sink (topic: leaderboard-ranking-store-repartition)
+      <-- leaderboard-ranking-store-repartition-filter
+
+  Sub-topology: 1
+    Source: KSTREAM-SOURCE-0000000002 (topics: [raw-readings])
+      --> KSTREAM-FILTER-0000000003, KSTREAM-PROCESSOR-0000000006
+    Processor: KSTREAM-FILTER-0000000003 (stores: [])
+      --> KSTREAM-MAPVALUES-0000000004
+      <-- KSTREAM-SOURCE-0000000002
+    Processor: KSTREAM-MAPVALUES-0000000004 (stores: [])
+      --> KSTREAM-KEY-SELECT-0000000008, KSTREAM-SINK-0000000005
+      <-- KSTREAM-FILTER-0000000003
+    Processor: KSTREAM-KEY-SELECT-0000000008 (stores: [])
+      --> KSTREAM-FILTER-0000000010, home-stats-window-store-repartition-filter
+      <-- KSTREAM-MAPVALUES-0000000004
+    Processor: KSTREAM-FILTER-0000000010 (stores: [])
+      --> KSTREAM-SINK-0000000009
+      <-- KSTREAM-KEY-SELECT-0000000008
+    Processor: KSTREAM-PROCESSOR-0000000006 (stores: [sensor-health-store, sensor-last-seen-store])
+      --> KSTREAM-SINK-0000000007
+      <-- KSTREAM-SOURCE-0000000002
+    Processor: home-stats-window-store-repartition-filter (stores: [])
+      --> home-stats-window-store-repartition-sink
+      <-- KSTREAM-KEY-SELECT-0000000008
+    Sink: KSTREAM-SINK-0000000005 (topic: clean-readings)
+      <-- KSTREAM-MAPVALUES-0000000004
+    Sink: KSTREAM-SINK-0000000007 (topic: alerts)
+      <-- KSTREAM-PROCESSOR-0000000006
+    Sink: KSTREAM-SINK-0000000009 (topic: KSTREAM-KEY-SELECT-0000000008-repartition)
+      <-- KSTREAM-FILTER-0000000010
+    Sink: home-stats-window-store-repartition-sink (topic: home-stats-window-store-repartition)
+      <-- home-stats-window-store-repartition-filter
+
+  Sub-topology: 2
+    Source: home-stats-window-store-repartition-source (topics: [home-stats-window-store-repartition])
+      --> KSTREAM-AGGREGATE-0000000016
+    Processor: KSTREAM-AGGREGATE-0000000016 (stores: [home-stats-window-store])
+      --> KTABLE-TOSTREAM-0000000020
+      <-- home-stats-window-store-repartition-source
+    Processor: KTABLE-TOSTREAM-0000000020 (stores: [])
+      --> KSTREAM-MAP-0000000021
+      <-- KSTREAM-AGGREGATE-0000000016
+    Processor: KSTREAM-MAP-0000000021 (stores: [])
+      --> KSTREAM-SINK-0000000022
+      <-- KTABLE-TOSTREAM-0000000020
+    Sink: KSTREAM-SINK-0000000022 (topic: home-stats)
+      <-- KSTREAM-MAP-0000000021
+
+  Sub-topology: 3
+    Source: leaderboard-ranking-store-repartition-source (topics: [leaderboard-ranking-store-repartition])
+      --> KSTREAM-AGGREGATE-0000000026
+    Processor: KSTREAM-AGGREGATE-0000000026 (stores: [leaderboard-ranking-store])
+      --> KTABLE-TOSTREAM-0000000030
+      <-- leaderboard-ranking-store-repartition-source
+    Processor: KTABLE-TOSTREAM-0000000030 (stores: [])
+      --> KSTREAM-FLATMAP-0000000031
+      <-- KSTREAM-AGGREGATE-0000000026
+    Processor: KSTREAM-FLATMAP-0000000031 (stores: [])
+      --> KSTREAM-SINK-0000000032
+      <-- KTABLE-TOSTREAM-0000000030
+    Sink: KSTREAM-SINK-0000000032 (topic: leaderboard)
+      <-- KSTREAM-FLATMAP-0000000031
+

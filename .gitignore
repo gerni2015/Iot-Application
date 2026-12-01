@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+.idea/
+target/
+*.class
+*.log
+.m2/
+dependency-reduced-pom.xml
+
